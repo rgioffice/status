@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Website Status Dashboard</title>
+<title>Census Website Status Dashboard</title>
 <style>
 :root{color-scheme:light;--ink:#14243b;--muted:#52647a;--line:#dce4ed;--navy:#143457;--green:#17643a;--red:#a12629;--gray:#475569}
 *{box-sizing:border-box}body{margin:0;background:#f2f5f9;color:var(--ink);font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:1080px;margin:0 auto;padding:38px 24px 56px}header{border-top:5px solid #3975ad;padding-top:22px;margin-bottom:25px}.eyebrow{font-size:12px;text-transform:uppercase;font-weight:750;letter-spacing:1.6px;color:#37638c}h1{font-size:clamp(26px,4vw,40px);line-height:1.16;margin:8px 0 8px;letter-spacing:-.7px}p{margin:0;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 20px}.stat{background:white;border:1px solid var(--line);border-radius:10px;padding:15px 18px}.stat span{font-size:13px;color:var(--muted);font-weight:650;display:block}.stat strong{font-size:32px;line-height:1.3;font-variant-numeric:tabular-nums}.good{color:var(--green)}.bad{color:var(--red)}.unknown{color:var(--gray)}.panel{background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 20px}.times{font-size:13px;color:var(--muted)}.times b{color:var(--ink);font-weight:650}button{font:inherit;font-size:14px;font-weight:650;background:var(--navy);color:white;padding:9px 15px;border:0;border-radius:7px;cursor:pointer}button:disabled{opacity:.6;cursor:wait}button:focus-visible,a:focus-visible{outline:3px solid #d39b2c;outline-offset:3px}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;table-layout:fixed}thead{background:var(--navy);color:white}th,td{text-align:left;padding:15px 20px;vertical-align:middle}th{font-size:13px;letter-spacing:.25px}th:first-child{width:12%}th:last-child{width:34%}td{border-bottom:1px solid var(--line)}tbody tr:last-child td{border-bottom:0}tbody tr:nth-child(even){background:#f8fafc}td:first-child{color:var(--muted);font-variant-numeric:tabular-nums}a{color:#164e86;overflow-wrap:anywhere;text-decoration-thickness:1px;text-underline-offset:3px}.pill{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:4px 11px;font-size:13px;font-weight:750;white-space:normal}.pill:before{content:"";display:block;flex:0 0 9px;height:9px;border-radius:50%;background:currentColor}.pill.good{background:#e4f5e9}.pill.bad{background:#fde8e8}.pill.unknown{background:#e9edf3}.detail{display:block;font-size:12px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}.note{font-size:13px;margin-top:14px}.alert{margin:0 0 16px;background:#fff7e6;border:1px solid #dfc17a;border-radius:7px;padding:10px 14px;color:#614600}.hidden{display:none}footer{margin-top:24px;padding-top:15px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}@media(max-width:620px){main{padding:24px 12px 36px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{padding:12px}th,td{padding:11px 8px}th:first-child{width:13%}th:last-child{width:36%}.toolbar{padding:13px}.pill{padding:4px 7px;font-size:12px}.detail{font-size:11px}}
@@ -14,32 +14,29 @@ const CONFIG = {
   intervalMs: 60000,
   timeoutMs: 12000,
   websites: [
-    { url: "https://censusindia.gov.in/census.website/" }, // Demo: the dashboard's own origin (remove if not needed).
-    { url: "https://se.census.gov.in/" }, // Replace with your official website URL.
-    //{ url: "./__monitor_demo_missing_page__.html" } // Demo HTTP 404; remove for production.
-    // Optional: { url: "https://your-site.example/", checkUrl: "https://your-site.example/health" }
-    // checkUrl must return meaningful HTTP health codes and allow this dashboard's origin via CORS.
+    { url: "https://censusindia.gov.in/census.website/" },
+    { url: "https://se.census.gov.in/" }
   ]
 };
 </script>
 </head>
 <body>
 <main>
-<header><div class="eyebrow">Operations monitoring</div><h1>Website Status Dashboard</h1><p>Automatic availability checks every 60 seconds.</p></header>
+<header><div class="eyebrow">Operations monitoring</div><h1>Census Website Status Dashboard</h1><p>Automatic reachability checks every 60 seconds.</p></header>
 <noscript><p class="alert">JavaScript is required to check website status.</p></noscript>
 <div id="notice" class="alert hidden" role="status"></div>
 <section class="stats" aria-label="Status summary">
 <div class="stat"><span>Total websites</span><strong id="total">0</strong></div>
-<div class="stat"><span>Operational</span><strong id="up" class="good">0</strong></div>
-<div class="stat"><span>HTTP failure</span><strong id="down" class="bad">0</strong></div>
-<div class="stat"><span>Unverified</span><strong id="unknown" class="unknown">0</strong></div>
+<div class="stat"><span>Reachable</span><strong id="up" class="good">0</strong></div>
+<div class="stat"><span>Unreachable</span><strong id="down" class="bad">0</strong></div>
+<div class="stat"><span>Pending / unknown</span><strong id="unknown" class="unknown">0</strong></div>
 </section>
 <section class="panel" aria-label="Website monitoring table">
 <div class="toolbar"><div class="times"><div>Last completed check: <b id="last">Not yet checked</b></div><div>Next check: <b id="next">Starting…</b></div></div><button id="refresh" type="button">Refresh now</button></div>
 <div class="table-wrap"><table><thead><tr><th scope="col">SrNo</th><th scope="col">Website URL</th><th scope="col">Status</th></tr></thead><tbody id="website-rows"></tbody></table></div>
 </section>
 <p class="note" id="summary" role="status" aria-live="polite">Preparing checks…</p>
-<p class="note"><b>Green:</b> HTTP 2xx/304 verified. <b>Red:</b> HTTP failure returned. <b>Gray:</b> status cannot be verified (CORS, network, timeout or configuration). A green result verifies an HTTP response, not all website functionality.</p>
+<p class="note"><b>Green:</b> a browser fetch completed; HTTP status is not verified. <b>Red:</b> the request failed or timed out from this browser; this does not prove a server outage. <b>Gray:</b> waiting for a check or invalid configuration. Cross-origin HTTP errors (404, 500, 503) can still appear green because no-cors responses are opaque.</p>
 <footer>Checks run from this browser while the dashboard is open. Background tabs and sleeping devices can delay monitoring. Times are displayed in your local time zone.</footer>
 </main>
 <!-- Embedded jQuery 3.7.1, full build. No external CDN required. -->
@@ -71,7 +68,7 @@ $(function () {
   const rows = [];
   let running = false, nextDue = 0, lastCompleted = null;
   const interval = CONFIG.intervalMs;
-  const states = { good: 'OPERATIONAL', bad: 'HTTP FAILURE', unknown: 'UNVERIFIED' };
+  const states = { good: 'REACHABLE', bad: 'UNREACHABLE', unknown: 'PENDING / UNKNOWN' };
   function parseUrl(raw) {
     const url = new URL(raw, window.location.href);
     if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) throw Error('Invalid website URL');
@@ -101,26 +98,35 @@ $(function () {
     setStatus(row, 'unknown', 'Waiting for first check');
     $('#website-rows').append(tr); rows.push(row);
   });
-  function checkWebsite(row) {
-    return new Promise(resolve => {
-      if (!row.checkUrl) { setStatus(row, 'unknown', 'Invalid or unsupported URL'); resolve(); return; }
-      if (location.protocol === 'https:' && new URL(row.checkUrl).protocol === 'http:') {
-        setStatus(row, 'unknown', 'HTTP blocked on HTTPS dashboard'); resolve(); return;
-      }
-      const started = performance.now();
-      $.ajax({
-        url: row.checkUrl, method: 'GET', dataType: 'text', cache: false,
-        timeout: CONFIG.timeoutMs, global: false
-      }).always(function (first, outcome, third) {
-        const xhr = (outcome === 'success' || outcome === 'notmodified' || outcome === 'nocontent') ? third : first;
-        const code = Number(xhr && xhr.status) || 0;
-        const elapsed = Math.round(performance.now() - started);
-        if ((code >= 200 && code < 300) || code === 304) setStatus(row, 'good', 'HTTP ' + code + ' · ' + elapsed + ' ms');
-        else if (code > 0) setStatus(row, 'bad', 'HTTP ' + code + ' · ' + elapsed + ' ms');
-        else setStatus(row, 'unknown', outcome === 'timeout' ? 'Timed out; HTTP status unavailable' : 'CORS or network error; HTTP status unavailable');
-        resolve();
+  async function checkWebsite(row) {
+    if (!row.checkUrl) { setStatus(row, 'unknown', 'Invalid or unsupported URL'); return; }
+    if (location.protocol === 'https:' && new URL(row.checkUrl).protocol === 'http:') {
+      setStatus(row, 'unknown', 'HTTP blocked on HTTPS dashboard'); return;
+    }
+    const started = performance.now();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), CONFIG.timeoutMs);
+    try {
+      const response = await fetch(row.checkUrl, {
+        method: 'GET',
+        mode: 'no-cors',
+        cache: 'no-store',
+        credentials: 'omit',
+        signal: controller.signal
       });
-    });
+      const elapsed = Math.round(performance.now() - started);
+      if (response.type === 'opaque') {
+        setStatus(row, 'good', 'Response received · HTTP status hidden · ' + elapsed + ' ms');
+      } else if (response.ok) {
+        setStatus(row, 'good', 'HTTP ' + response.status + ' · ' + elapsed + ' ms');
+      } else {
+        setStatus(row, 'bad', 'HTTP ' + response.status + ' · ' + elapsed + ' ms');
+      }
+    } catch (error) {
+      setStatus(row, 'bad', controller.signal.aborted ? 'Timed out after ' + CONFIG.timeoutMs / 1000 + ' s' : 'Network or browser request failed');
+    } finally {
+      clearTimeout(timer);
+    }
   }
   function clock() {
     if (running) $('#next').text('Checking…');
@@ -135,7 +141,7 @@ $(function () {
       lastCompleted = new Date();
       $('#last').text(lastCompleted.toLocaleString());
       updateSummary();
-      $('#summary').text('Check complete. Results reflect this browser’s connection.');
+      $('#summary').text('Check complete. Reachability only; cross-origin HTTP status is hidden.');
     } catch (err) {
       $('#summary').text('A check could not be completed. Refresh to retry.');
     } finally {
@@ -146,7 +152,7 @@ $(function () {
     if (!running && Date.now() >= nextDue) runChecks();
     clock();
   }
-  if (location.protocol === 'file:') $('#notice').removeClass('hidden').text('Open this dashboard through an HTTP(S) server or GitHub Pages for valid same-origin checks.');
+  if (location.protocol === 'file:') $('#notice').removeClass('hidden').text('Open this dashboard through an HTTP(S) server or GitHub Pages for normal browser-based checks.');
   if (!rows.length) $('#notice').removeClass('hidden').text('No websites configured. Edit CONFIG.websites.');
   $('#refresh').on('click', runChecks);
   $(document).on('visibilitychange', function () { if (!document.hidden) tick(); });
